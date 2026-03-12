@@ -144,10 +144,10 @@
                   </summary>
                   <div class="px-3 pb-3 text-[11px] text-slate-500 space-y-2">
                     <ol class="list-decimal list-inside space-y-1">
-                      <li>Open Stripe Dashboard → <strong class="text-slate-400">Payments</strong>.</li>
-                      <li>Filter date range to the last 30 days.</li>
-                      <li>Select <strong class="text-slate-400">Export</strong> → choose <strong class="text-slate-400">CSV</strong> (or “Download as CSV”).</li>
-                      <li>Before uploading, remove any Customer Name/Email columns.</li>
+                      <li>In the left-hand menu, click on Payments, then select All transactions.</li>
+                      <li>Click the Export button in the top right.</li>
+                      <li>Select your date range (e.g., last 30 days).</li>
+                      <li>Under columns, ensure you select 'All columns' (or 'Custom') so that Fee, Description, and Card Type are included in the download.</li>
                     </ol>
                   </div>
                 </details>
@@ -161,11 +161,10 @@
                   </summary>
                   <div class="px-3 pb-3 text-[11px] text-slate-500 space-y-2">
                     <ol class="list-decimal list-inside space-y-1">
-                      <li>Go to <strong class="text-slate-400">Reports</strong>.</li>
-                      <li>Search for a transactions report (e.g., “Sales by Customer Detail” or “Transaction List”).</li>
-                      <li>Set the date range to the last 30 days and run the report.</li>
-                      <li>Select <strong class="text-slate-400">Export</strong> → <strong class="text-slate-400">Export to Excel/CSV</strong>, then save as CSV.</li>
-                      <li>Remove any customer-identifying columns before uploading.</li>
+                      <li>Sign in to the Merchant Service Center.</li>
+                      <li>Go to Activity &amp; Reports &gt; Transactions.</li>
+                      <li>Select your date range from the dropdown and click Search.</li>
+                      <li>Click the Export icon to download your data as a CSV.</li>
                     </ol>
                   </div>
                 </details>
@@ -179,10 +178,10 @@
                   </summary>
                   <div class="px-3 pb-3 text-[11px] text-slate-500 space-y-2">
                     <ol class="list-decimal list-inside space-y-1">
-                      <li>Open Square Dashboard → <strong class="text-slate-400">Transactions</strong> (or Reports).</li>
-                      <li>Filter to the last 30 days.</li>
-                      <li>Select <strong class="text-slate-400">Export</strong> and download the CSV.</li>
-                      <li>Delete any Name/Email columns before uploading.</li>
+                      <li>Log in to your online Square Dashboard.</li>
+                      <li>Select Transactions from the left-hand navigation menu.</li>
+                      <li>Use the date selector tool to choose the last 30 days.</li>
+                      <li>Click Export in the top right corner, then select Transactions CSV.</li>
                     </ol>
                   </div>
                 </details>
@@ -196,11 +195,10 @@
                   </summary>
                   <div class="px-3 pb-3 text-[11px] text-slate-500 space-y-2">
                     <ol class="list-decimal list-inside space-y-1">
-                      <li>Log into Authorize.net → go to <strong class="text-slate-400">Reports</strong>.</li>
-                      <li>Open your transaction details report (e.g., Transaction Details / Settlement).</li>
-                      <li>Choose the last 30 days and generate the report.</li>
-                      <li>Select <strong class="text-slate-400">Export</strong> → download as CSV.</li>
-                      <li>Remove customer-identifying fields before uploading.</li>
+                      <li>Log in and go to Search &gt; Transaction Search.</li>
+                      <li>Enter your date range under the Settlement Date section and click Search.</li>
+                      <li>When the results load, click Download to File.</li>
+                      <li>Select 'Comma Separated', check the Include Column Headings box, and click Submit.</li>
                     </ol>
                   </div>
                 </details>
@@ -214,10 +212,10 @@
                   </summary>
                   <div class="px-3 pb-3 text-[11px] text-slate-500 space-y-2">
                     <ol class="list-decimal list-inside space-y-1">
-                      <li>Open HoneyBook → go to <strong class="text-slate-400">Payments</strong> or <strong class="text-slate-400">Reports</strong>.</li>
-                      <li>Filter to the last 30 days of payment activity.</li>
-                      <li>Export/download the report as CSV (or export to spreadsheet then save as CSV).</li>
-                      <li>Delete any client name/email columns before uploading.</li>
+                      <li>Log in on a desktop computer (exports are not available on mobile).</li>
+                      <li>Go to Reports from the top navigation.</li>
+                      <li>Under 'Download reports', select Payments completed.</li>
+                      <li>Set your custom date range and click Download to generate your CSV.</li>
                     </ol>
                   </div>
                 </details>
@@ -226,8 +224,8 @@
               <p
                 class="text-[11px] text-slate-500 rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2 mt-3"
               >
-                <span class="font-semibold text-emerald-400/90">Privacy First:</span>
-                Remove Customer Name/Email columns before uploading. We only need Date, Amount, Card Type, and Interchange/Fee Code.
+                <span class="font-semibold text-emerald-400/90">Privacy Note:</span>
+                For your security, this tool processes uploads in memory and does not save your CSV to disk. We recommend deleting the 'Customer Name' and 'Email' columns from your CSV before uploading. We only need the Date, Amount, Card Type, and Fee/Interchange status to calculate your exposure.
               </p>
             </div>
               </section>
@@ -347,16 +345,26 @@
                       </svg>
                     </div>
                     <div>
-                      <div class="text-xs font-semibold text-slate-200">
-                        April 2026 Visa Penalty Exposure
+                      <div class="flex items-center gap-2">
+                        <div class="text-xs font-semibold text-slate-200">
+                          Projected Maximum Monthly Exposure
+                        </div>
+                        <span
+                          class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-700 bg-slate-950/60 text-[10px] font-semibold text-slate-400"
+                          title="Calculated as 1% of your Total Volume. This represents your maximum potential monthly penalty if your current gateway fails Visa's new CEDP validation across all transactions."
+                          aria-label="How this is calculated"
+                          >?</span
+                        >
                       </div>
                       <div class="mt-1 text-sm font-semibold text-amber-200">
-                        Estimated Additional Monthly Penalty:
+                        Estimated additional monthly penalty:
                         <span id="metric-visa-penalty">&mdash;</span>
                       </div>
                       <div class="mt-1 text-[11px] text-slate-400">
-                        Visa is enforcing strict CEDP data rules. Your current
-                        gateway is failing to pass required Level II/III data.
+                        Calculated as 1% of your Total Volume. This represents
+                        your maximum potential monthly penalty if your current
+                        gateway fails Visa's new CEDP validation across all
+                        transactions.
                       </div>
                     </div>
                   </div>
@@ -488,6 +496,28 @@
     </div>
 
     <script>
+      // #region agent log helpers
+      const __DBG = (location, message, data = {}) => {
+        fetch(
+          "http://127.0.0.1:7681/ingest/2ff592bc-3699-482e-a928-3369af09ab25",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Debug-Session-Id": "749b95",
+            },
+            body: JSON.stringify({
+              sessionId: "749b95",
+              location,
+              message,
+              data,
+              timestamp: Date.now(),
+            }),
+          }
+        ).catch(() => {});
+      };
+      // #endregion agent log helpers
+
       const statusEl = document.getElementById("audit-status");
       const uploadState = document.getElementById("upload-state");
       const resultsState = document.getElementById("results-state");
@@ -515,6 +545,14 @@
       let lastAuditResult = null;
 
       function setUiState(state) {
+        // #region agent log
+        __DBG("static/index.html:setUiState", "setUiState called", {
+          state,
+          uploadStateHidden: uploadState?.classList?.contains("hidden"),
+          resultsStateHidden: resultsState?.classList?.contains("hidden"),
+        });
+        // #endregion agent log
+
         if (state === "results") {
           uploadState.classList.add("hidden");
           resultsState.classList.remove("hidden");
@@ -533,6 +571,13 @@
       }
 
       function resetDashboard() {
+        // #region agent log
+        __DBG("static/index.html:resetDashboard", "resetDashboard called", {
+          uploadInputExists: !!uploadInput,
+          uploadInputValueBefore: uploadInput?.value,
+        });
+        // #endregion agent log
+
         lastAuditResult = null;
 
         metricVolume.textContent = "—";
@@ -558,6 +603,8 @@
         sessionIdDisplay.classList.add("hidden");
 
         statusEl.textContent = "Drop a CSV or click to browse";
+
+        // Note: do not change uploadInput.value here yet; we want evidence first.
       }
 
       function formatCurrency(value) {
@@ -739,6 +786,14 @@
       }
 
       async function uploadAndAudit(file) {
+        // #region agent log
+        __DBG("static/index.html:uploadAndAudit", "uploadAndAudit called", {
+          fileName: file?.name,
+          fileType: file?.type,
+          fileSize: file?.size,
+        });
+        // #endregion agent log
+
         const formData = new FormData();
         formData.append("file", file);
 
@@ -833,6 +888,13 @@
       });
 
       uploadInput.addEventListener("change", (event) => {
+        // #region agent log
+        __DBG("static/index.html:uploadInput.change", "file input change fired", {
+          filesLen: event?.target?.files?.length,
+          firstName: event?.target?.files?.[0]?.name,
+        });
+        // #endregion agent log
+
         const file = event.target.files?.[0];
         if (file) {
           uploadAndAudit(file);
@@ -859,6 +921,13 @@
       });
 
       uploadZone.addEventListener("drop", (event) => {
+        // #region agent log
+        __DBG("static/index.html:uploadZone.drop", "drop fired", {
+          filesLen: event?.dataTransfer?.files?.length,
+          firstName: event?.dataTransfer?.files?.[0]?.name,
+        });
+        // #endregion agent log
+
         const dt = event.dataTransfer;
         const file = dt?.files?.[0];
         if (file && file.type.match(/csv|text\/csv|application\/vnd.ms-excel/)) {
@@ -867,6 +936,12 @@
       });
 
       startOverLink.addEventListener("click", (e) => {
+        // #region agent log
+        __DBG("static/index.html:startOverLink.click", "start over clicked", {
+          href: startOverLink?.getAttribute("href"),
+        });
+        // #endregion agent log
+
         e.preventDefault();
         resetDashboard();
         setUiState("upload");
