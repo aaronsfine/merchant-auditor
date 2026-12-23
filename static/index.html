@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <title>Merchant Statement Auditor</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- connect-src 'none': the browser itself blocks this page from sending data. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <link rel="stylesheet" href="/static/tailwind.css" />
   </head>
   <body class="min-h-screen bg-slate-950 text-slate-100">
     <div class="min-h-screen flex flex-col">
@@ -34,6 +39,59 @@
 
       <main class="flex-1">
         <div class="mx-auto max-w-6xl px-4 py-3 sm:py-4">
+          <!-- Which columns were used; also asks when that is unclear -->
+          <section
+            id="column-chooser"
+            class="hidden rounded-xl border border-slate-800 bg-slate-950/60 p-4 mb-4"
+          >
+            <h2 class="text-sm font-medium">Columns</h2>
+            <p id="chooser-message" class="mt-1 text-xs text-slate-400" role="status"></p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <label class="text-[11px] text-slate-400"
+                >Sale amount
+                <select
+                  id="choose-amount"
+                  class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-xs text-slate-100"
+                ></select>
+              </label>
+              <label class="text-[11px] text-slate-400"
+                >Interchange code
+                <select
+                  id="choose-code"
+                  class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-xs text-slate-100"
+                ></select>
+              </label>
+              <label class="text-[11px] text-slate-400"
+                >Date
+                <select
+                  id="choose-date"
+                  class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-xs text-slate-100"
+                ></select>
+              </label>
+              <label class="text-[11px] text-slate-400"
+                >Payment status
+                <select
+                  id="choose-status"
+                  class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-xs text-slate-100"
+                ></select>
+              </label>
+              <label class="text-[11px] text-slate-400"
+                >Card type
+                <select
+                  id="choose-card"
+                  class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-xs text-slate-100"
+                ></select>
+              </label>
+            </div>
+            <button
+              id="chooser-run"
+              type="button"
+              class="mt-3 rounded-lg border border-slate-600 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-700"
+            >
+              Run audit with these columns
+            </button>
+          </section>
+
           <!-- Step 1: Upload state -->
           <div
             id="upload-state"
@@ -49,7 +107,7 @@
                 <p
                   class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mt-1 leading-snug"
                 >
-                  Drop a CSV export to instantly quantify interchange downgrade penalties and generate a client-ready action plan.
+                  Drop a CSV export to estimate interchange downgrade costs and get an action plan. The file is read in your browser and never uploaded.
                 </p>
               </section>
 
@@ -86,10 +144,10 @@
                       class="pointer-events-none min-w-0 flex-1 text-left"
                     >
                       <p class="text-sm font-semibold text-slate-100 leading-tight">
-                        Drop a CSV or click to upload
+                        Drop a CSV or click to open
                       </p>
                       <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2 leading-snug">
-                        We map Amount, Interchange/Fee Code, Date, and Card Type automatically.
+                        We look for the Amount, Interchange Code, Date, Payment Status and Card Type columns.
                       </p>
                     </div>
                     <span
@@ -140,14 +198,14 @@
                         <ol
                           class="list-decimal list-inside italic text-slate-500 space-y-0.5"
                         >
-                          <li>Disconnect your computer from the Wi-Fi.</li>
+                          <li>With this page open, disconnect from the Wi-Fi.</li>
                           <li>
-                            Upload your CSV and watch the tool calculate your
+                            Open your CSV and watch the tool calculate your
                             exposure completely offline.
                           </li>
                           <li>
-                            Reconnect when you're ready to view your
-                            options.
+                            Close the page before you reconnect, if you like.
+                            Nothing is stored.
                           </li>
                         </ol>
                       </div>
@@ -199,7 +257,7 @@
                       <li>In the left-hand menu, click on Payments, then select All transactions.</li>
                       <li>Click the Export button in the top right.</li>
                       <li>Select your date range (e.g., last 30 days).</li>
-                      <li>Under columns, ensure you select 'All columns' (or 'Custom') so that Fee, Description, and Card Type are included in the download.</li>
+                      <li>Under columns, ensure you select 'All columns' (or 'Custom') so that the amount, date, status and card columns are included in the download.</li>
                     </ol>
                   </div>
                 </details>
@@ -277,53 +335,14 @@
                 class="text-[11px] text-slate-500 rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2 mt-3"
               >
                 <span class="font-semibold text-emerald-400/90">Privacy Note:</span>
-                For your security, this tool processes uploads in memory and does not save your CSV to disk. We recommend deleting the 'Customer Name' and 'Email' columns from your CSV before uploading. We only need the Date, Amount, Card Type, and Fee/Interchange status to calculate your exposure.
+                Your CSV stays in this browser tab and is never uploaded. We only need the Date, Amount, Payment Status, Card Type and Interchange Code columns, so you can delete names and emails first if you prefer.
+              </p>
+              <p class="text-[11px] text-slate-500 mt-2">
+                If your export has no interchange column, the tool can total your sales but cannot find downgrades. Ask your processor for a report that shows the interchange category of each transaction.
               </p>
             </div>
               </section>
 
-              <!-- Below-the-fold: email capture (organic bounce recovery) -->
-              <section
-                id="email-capture-banner"
-                class="rounded-xl border border-slate-800/80 bg-slate-900/60 bg-gradient-to-br from-emerald-950/20 via-slate-900/50 to-slate-950 px-4 py-4 md:px-5 md:py-5"
-              >
-                <div class="max-w-3xl mx-auto text-center md:text-left">
-                  <h2 class="text-sm sm:text-base font-semibold text-slate-100 leading-tight max-w-xl mx-auto md:mx-0 md:max-w-2xl">
-                    Not ready to test your data yet?
-                  </h2>
-                  <p class="mt-1.5 text-xs sm:text-sm text-slate-400 leading-snug max-w-xl mx-auto md:mx-0 md:max-w-2xl">
-                    The Visa CEDP penalty goes live April 18th. Enter your email to get our free 1-page compliance checklist so your finance team can manually audit your Stripe/QuickBooks setup.
-                  </p>
-                  <form
-                    id="lead-capture-form"
-                    class="mt-3 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-center md:justify-start"
-                    action="#"
-                    novalidate
-                  >
-                    <label for="lead-email" class="sr-only">Email</label>
-                    <input
-                      id="lead-email"
-                      name="email"
-                      type="email"
-                      autocomplete="email"
-                      placeholder="you@company.com"
-                      required
-                      class="w-full sm:flex-1 md:max-w-sm rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/40"
-                    />
-                    <button
-                      type="submit"
-                      class="shrink-0 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-slate-950"
-                    >
-                      Send me the Guide
-                    </button>
-                  </form>
-                  <p
-                    id="lead-capture-message"
-                    class="mt-2 text-xs text-emerald-400/90 hidden"
-                    role="status"
-                  ></p>
-                </div>
-              </section>
             </div>
           </div>
 
@@ -337,9 +356,39 @@
                 href="#"
                 id="start-over-link"
                 class="text-xs text-slate-400 hover:text-slate-200"
-                >Upload another CSV</a
+                >Open another CSV</a
               >
             </div>
+
+            <!-- How much of the file the figures cover -->
+            <section
+              id="coverage-section"
+              class="mb-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4"
+            >
+              <p id="coverage-message" class="text-sm font-medium" role="status"></p>
+              <dl class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div>
+                  <dt class="text-[11px] text-slate-500">Rows read</dt>
+                  <dd id="rows-read" class="text-lg font-semibold">0</dd>
+                </div>
+                <div>
+                  <dt class="text-[11px] text-slate-500">Rows used</dt>
+                  <dd id="rows-used" class="text-lg font-semibold">0</dd>
+                </div>
+                <div>
+                  <dt class="text-[11px] text-slate-500">Rows skipped</dt>
+                  <dd id="rows-skipped" class="text-lg font-semibold">0</dd>
+                </div>
+                <div>
+                  <dt class="text-[11px] text-slate-500">Rows unclassified</dt>
+                  <dd id="rows-unclassified" class="text-lg font-semibold">0</dd>
+                </div>
+              </dl>
+              <ul
+                id="coverage-reasons"
+                class="mt-3 list-disc list-inside text-xs text-amber-200 space-y-1"
+              ></ul>
+            </section>
 
             <!-- Metric cards + export -->
             <section class="space-y-3" id="metrics-section">
@@ -350,11 +399,11 @@
               >
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-xs font-medium text-slate-300"
-                    >Annualized Money Left on the Table</span
+                    >Estimated Annualized Money Left on the Table</span
                   >
                   <span
                     class="inline-flex items-center rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-300 border border-rose-400/30"
-                    >Excess Fees</span
+                    >Estimate</span
                   >
                 </div>
                 <div
@@ -377,12 +426,12 @@
               >
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-xs font-medium text-slate-400"
-                    >Errors Found</span
+                    >Downgrades Found</span
                   >
                   <span
                     id="errors-status-badge"
                     class="inline-flex items-center rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-400 border border-slate-700"
-                    >Status: OK</span
+                    >Not run</span
                   >
                 </div>
                 <div
@@ -392,7 +441,7 @@
                   &mdash;
                 </div>
                 <div class="mt-1 text-[11px] text-slate-500">
-                  Transactions downgraded this period
+                  Among the rows that could be classified
                 </div>
               </div>
 
@@ -402,7 +451,7 @@
               >
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-xs font-medium text-slate-400"
-                    >Total Volume</span
+                    >Sales Volume</span
                   >
                   <span
                     class="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400"
@@ -415,6 +464,7 @@
                 >
                   &mdash;
                 </div>
+                <div id="metric-refunds" class="mt-1 text-[11px] text-slate-500"></div>
               </div>
 
               <!-- April Visa cliff banner -->
@@ -442,24 +492,16 @@
                     <div>
                       <div class="flex items-center gap-2">
                         <div class="text-xs font-semibold text-slate-200">
-                          Projected Maximum Monthly Exposure
+                          Estimated Maximum Monthly Exposure
                         </div>
-                        <span
-                          class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-700 bg-slate-950/60 text-[10px] font-semibold text-slate-400"
-                          title="Calculated as 1% of your Total Volume. This represents your maximum potential monthly penalty if your current gateway fails Visa's new CEDP validation across all transactions."
-                          aria-label="How this is calculated"
-                          >?</span
-                        >
                       </div>
                       <div class="mt-1 text-sm font-semibold text-amber-200">
-                        Estimated additional monthly penalty:
+                        Assumed Visa CEDP penalty per month:
                         <span id="metric-visa-penalty">&mdash;</span>
                       </div>
                       <div class="mt-1 text-[11px] text-slate-400">
-                        Calculated as 1% of your Total Volume. This represents
-                        your maximum potential monthly penalty if your current
-                        gateway fails Visa's new CEDP validation across all
-                        transactions.
+                        Worst case if every sale failed Visa's CEDP validation.
+                        <span id="metric-visa-file"></span>
                       </div>
                     </div>
                   </div>
@@ -500,9 +542,7 @@
                 <span>Download Audit Report</span>
               </button>
             </div>
-            <p id="session-id-display" class="text-[11px] text-slate-500 text-right mt-1 hidden">
-              Session ID: <span id="session-id-value" class="font-mono font-medium text-slate-400"></span>
-            </p>
+            <p id="estimate-note" class="text-[11px] text-slate-500 mt-1"></p>
             </section>
 
             <!-- Recommendations -->
@@ -529,8 +569,7 @@
                   Downgraded Transactions Detail
                 </h2>
                 <p class="text-xs text-slate-400">
-                  Only transactions that failed interchange optimization are
-                  shown here.
+                  Only sales with a recognised downgrade code are shown here.
                 </p>
               </div>
               <span
@@ -573,16 +612,9 @@
                   </tr>
                 </thead>
                 <tbody id="failed-tbody" class="divide-y divide-slate-900">
-                  <tr id="failed-empty-row">
-                    <td
-                      colspan="5"
-                      class="px-4 py-6 text-center text-slate-500 text-xs"
-                    >
-                      Run the demo audit to view downgraded transactions.
-                    </td>
-                  </tr>
                 </tbody>
               </table>
+              <p id="failed-empty" class="px-4 py-6 text-center text-slate-500 text-xs"></p>
             </div>
             </section>
           </div>
@@ -590,478 +622,9 @@
       </main>
     </div>
 
-    <script>
-      // #region agent log helpers
-      const __DBG = (location, message, data = {}) => {
-        fetch(
-          "http://127.0.0.1:7681/ingest/2ff592bc-3699-482e-a928-3369af09ab25",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Debug-Session-Id": "749b95",
-            },
-            body: JSON.stringify({
-              sessionId: "749b95",
-              location,
-              message,
-              data,
-              timestamp: Date.now(),
-            }),
-          }
-        ).catch(() => {});
-      };
-      // #endregion agent log helpers
-
-      const statusEl = document.getElementById("audit-status");
-      const uploadState = document.getElementById("upload-state");
-      const resultsState = document.getElementById("results-state");
-      const startOverLink = document.getElementById("start-over-link");
-      const uploadZone = document.getElementById("upload-zone");
-      const uploadInput = document.getElementById("upload-input");
-      const exportBtn = document.getElementById("export-report-btn");
-
-      const metricVolume = document.getElementById("metric-volume");
-      const metricAnnualized = document.getElementById("metric-annualized");
-      const metricLostSubtext = document.getElementById("metric-lost-subtext");
-      const metricErrors = document.getElementById("metric-errors");
-      const errorsStatusBadge = document.getElementById("errors-status-badge");
-      const metricVisaPenalty = document.getElementById("metric-visa-penalty");
-
-      const failedTbody = document.getElementById("failed-tbody");
-      const failedEmptyRow = document.getElementById("failed-empty-row");
-      const failedCountPill = document.getElementById("failed-count-pill");
-
-      const recSection = document.getElementById("recommendations-section");
-      const recList = document.getElementById("recommendations-list");
-      const sessionIdDisplay = document.getElementById("session-id-display");
-      const sessionIdValue = document.getElementById("session-id-value");
-      const leadCaptureForm = document.getElementById("lead-capture-form");
-      const leadEmail = document.getElementById("lead-email");
-      const leadCaptureMessage = document.getElementById("lead-capture-message");
-
-      let lastAuditResult = null;
-
-      function setUiState(state) {
-        // #region agent log
-        __DBG("static/index.html:setUiState", "setUiState called", {
-          state,
-          uploadStateHidden: uploadState?.classList?.contains("hidden"),
-          resultsStateHidden: resultsState?.classList?.contains("hidden"),
-        });
-        // #endregion agent log
-
-        if (state === "results") {
-          uploadState.classList.add("hidden");
-          resultsState.classList.remove("hidden");
-          // fade in
-          requestAnimationFrame(() => {
-            resultsState.classList.remove("opacity-0");
-            resultsState.classList.add("opacity-100");
-          });
-        } else {
-          // upload state
-          resultsState.classList.add("opacity-0");
-          resultsState.classList.remove("opacity-100");
-          resultsState.classList.add("hidden");
-          uploadState.classList.remove("hidden");
-        }
-      }
-
-      function resetDashboard() {
-        // #region agent log
-        __DBG("static/index.html:resetDashboard", "resetDashboard called", {
-          uploadInputExists: !!uploadInput,
-          uploadInputValueBefore: uploadInput?.value,
-        });
-        // #endregion agent log
-
-        lastAuditResult = null;
-
-        metricVolume.textContent = "—";
-        metricAnnualized.textContent = "—";
-        metricLostSubtext.textContent = "Based on — lost this period";
-        metricVisaPenalty.textContent = "—";
-        metricErrors.textContent = "—";
-
-        errorsStatusBadge.textContent = "Status: OK";
-        errorsStatusBadge.className =
-          "inline-flex items-center rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-400 border border-slate-700";
-
-        recList.innerHTML = "";
-        recSection.classList.add("hidden");
-
-        failedTbody.innerHTML = "";
-        failedTbody.appendChild(failedEmptyRow);
-        failedCountPill.textContent = "0 records";
-
-        exportBtn.disabled = true;
-
-        sessionIdValue.textContent = "";
-        sessionIdDisplay.classList.add("hidden");
-
-        statusEl.textContent = "Drop a CSV or click to browse";
-
-        // Note: do not change uploadInput.value here yet; we want evidence first.
-      }
-
-      function formatCurrency(value) {
-        if (typeof value !== "number" || Number.isNaN(value)) return "—";
-        return value.toLocaleString(undefined, {
-          style: "currency",
-          currency: "USD",
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        });
-      }
-
-      function formatNumber(value) {
-        if (typeof value !== "number" || Number.isNaN(value)) return "—";
-        return value.toLocaleString();
-      }
-
-      function applyAuditResult(data) {
-        lastAuditResult = data;
-
-        const totalVolume = Number(data.total_processed_volume || 0);
-        const monthlyLost = Number(data.total_money_lost || 0);
-        const annualizedLost = monthlyLost * 12;
-        const errors = Number(data.count_of_failed_transactions || 0);
-        const visaPenalty = totalVolume * 0.01;
-
-        // Update metric cards
-        metricVolume.textContent = formatCurrency(totalVolume);
-
-        // Annualized pain
-        metricAnnualized.textContent = formatCurrency(annualizedLost);
-        metricLostSubtext.textContent = `Based on ${formatCurrency(
-          monthlyLost
-        )} lost this period`;
-
-        // April Visa cliff
-        metricVisaPenalty.textContent = formatCurrency(visaPenalty);
-
-        // Errors + status
-        metricErrors.textContent = formatNumber(errors);
-        if (errors > 0) {
-          errorsStatusBadge.textContent = "Status: Action Required";
-          errorsStatusBadge.className =
-            "inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300 border border-amber-400/40";
-        } else {
-          errorsStatusBadge.textContent = "Status: OK";
-          errorsStatusBadge.className =
-            "inline-flex items-center rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-400 border border-slate-700";
-        }
-
-        // Update recommendations
-        recList.innerHTML = "";
-        if (Array.isArray(data.recommended_fixes)) {
-          data.recommended_fixes.forEach((item) => {
-            const li = document.createElement("li");
-            li.textContent = item;
-            recList.appendChild(li);
-          });
-        }
-        recSection.classList.remove("hidden");
-
-        // Update failed transactions table
-        const failed = Array.isArray(data.failed_transactions)
-          ? data.failed_transactions
-          : [];
-
-        failedTbody.innerHTML = "";
-        if (failed.length === 0) {
-          failedTbody.appendChild(failedEmptyRow);
-          failedCountPill.textContent = "0 records";
-        } else {
-          failed.forEach((tx) => {
-            const tr = document.createElement("tr");
-            tr.className = "hover:bg-slate-900/70";
-
-            const dateTd = document.createElement("td");
-            dateTd.className = "px-4 py-2 whitespace-nowrap";
-            dateTd.textContent = tx.date ?? "";
-
-            const cardTd = document.createElement("td");
-            cardTd.className =
-              "px-4 py-2 whitespace-nowrap text-slate-200 text-xs";
-            cardTd.textContent = tx.card_type ?? "";
-
-            const amountTd = document.createElement("td");
-            amountTd.className =
-              "px-4 py-2 text-right whitespace-nowrap text-slate-100";
-            amountTd.textContent = formatCurrency(tx.amount ?? 0);
-
-            const codeTd = document.createElement("td");
-            codeTd.className =
-              "px-4 py-2 whitespace-nowrap text-xs font-mono";
-            const code = (tx.interchange_code || "").toString();
-            const upper = code.toUpperCase();
-            const status = (tx.status || "").toString().toUpperCase();
-            const span = document.createElement("span");
-            let baseClass = "inline-flex items-center px-2 py-0.5 rounded ";
-
-            if (status.startsWith("WARNING")) {
-              span.className =
-                baseClass +
-                "bg-amber-500/10 text-amber-300 border border-amber-400/40";
-            } else if (
-              upper.includes("STND") ||
-              upper.includes("STANDARD") ||
-              upper.includes("EIRF")
-            ) {
-              span.className =
-                baseClass +
-                "bg-rose-500/10 text-rose-300 border border-rose-400/40";
-            } else if (
-              upper.includes("L3") ||
-              upper.includes("P3") ||
-              upper.includes("CEDP")
-            ) {
-              span.className =
-                baseClass +
-                "bg-emerald-500/10 text-emerald-300 border border-emerald-400/40";
-            } else {
-              span.className =
-                baseClass +
-                "bg-slate-800 text-slate-200 border border-slate-700";
-            }
-            span.textContent = code;
-            codeTd.appendChild(span);
-
-            const lossTd = document.createElement("td");
-            lossTd.className =
-              "px-4 py-2 text-right whitespace-nowrap text-rose-300";
-            lossTd.textContent = formatCurrency(tx.loss_amount ?? 0);
-
-            tr.appendChild(dateTd);
-            tr.appendChild(cardTd);
-            tr.appendChild(amountTd);
-            tr.appendChild(codeTd);
-            tr.appendChild(lossTd);
-
-            failedTbody.appendChild(tr);
-          });
-
-          failedCountPill.textContent = `${failed.length.toLocaleString()} ${
-            failed.length === 1 ? "record" : "records"
-          }`;
-        }
-
-        exportBtn.disabled = failed.length === 0;
-
-        if (data.session_id) {
-          sessionIdValue.textContent = data.session_id;
-          sessionIdDisplay.classList.remove("hidden");
-        } else {
-          sessionIdDisplay.classList.add("hidden");
-        }
-
-        setUiState("results");
-      }
-
-      function downloadCsv(filename, rows) {
-        const escapeValue = (value) => {
-          const str =
-            value === null || value === undefined ? "" : String(value);
-          if (/[",\n]/.test(str)) {
-            return `"${str.replace(/"/g, '""')}"`;
-          }
-          return str;
-        };
-
-        const csv = rows.map((row) => row.map(escapeValue).join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.setAttribute("download", filename);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      }
-
-      async function uploadAndAudit(file) {
-        // #region agent log
-        __DBG("static/index.html:uploadAndAudit", "uploadAndAudit called", {
-          fileName: file?.name,
-          fileType: file?.type,
-          fileSize: file?.size,
-        });
-        // #endregion agent log
-
-        const formData = new FormData();
-        formData.append("file", file);
-
-        statusEl.textContent = `Uploading "${file.name}" and running audit…`;
-
-        try {
-          const resp = await fetch("/api/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          if (!resp.ok) {
-            const text = await resp.text();
-            let detail = text;
-            let sessionId = null;
-            try {
-              const body = JSON.parse(text);
-              detail = body.detail || text;
-              sessionId = body.session_id || null;
-            } catch (_) {}
-            if (sessionId) {
-              sessionIdValue.textContent = sessionId;
-              sessionIdDisplay.classList.remove("hidden");
-              statusEl.textContent = `Processing failed. Session ID: ${sessionId} — save this when contacting support.`;
-            } else {
-              statusEl.textContent = detail || "Unable to process CSV. Please check the file format and try again.";
-            }
-            setUiState("upload");
-            return;
-          }
-
-          const data = await resp.json();
-          applyAuditResult(data);
-
-          statusEl.textContent = `Audit complete for "${file.name}".`;
-        } catch (err) {
-          console.error(err);
-          statusEl.textContent =
-            "Unable to process CSV. Please check the file format and try again.";
-          setUiState("upload");
-        }
-      }
-
-      exportBtn.addEventListener("click", () => {
-        if (!lastAuditResult) {
-          return;
-        }
-        const failed = Array.isArray(lastAuditResult.failed_transactions)
-          ? lastAuditResult.failed_transactions
-          : [];
-        if (failed.length === 0) {
-          return;
-        }
-
-        const header = [
-          "Date",
-          "Amount",
-          "Card Type",
-          "Failed Code",
-          "Action Required",
-        ];
-
-        const rows = [header];
-
-        failed.forEach((tx) => {
-          const date = tx.date ?? "";
-          const amount = tx.amount ?? "";
-          const cardType = tx.card_type ?? "";
-          const code = (tx.interchange_code || "").toString();
-          const upper = code.toUpperCase();
-
-          let failedCode = code;
-          if (upper.includes("STND")) {
-            failedCode = "STND";
-          } else if (upper.includes("EIRF")) {
-            failedCode = "EIRF";
-          }
-
-          let action = "";
-          if (upper.includes("L2") || upper.includes("LEVEL 2")) {
-            action =
-              "URGENT: Level 2 rates sunsetting April 18th. Upgrade gateway to pass Level 3/CEDP data immediately.";
-          } else if (failedCode === "STND" || failedCode === "EIRF") {
-            action =
-              "Review API payload: Missing Level 3/CEDP data or AVS mismatch.";
-          }
-
-          rows.push([date, amount, cardType, failedCode, action]);
-        });
-
-        downloadCsv("Interchange_Leak_Report.csv", rows);
-      });
-
-      uploadInput.addEventListener("change", (event) => {
-        // #region agent log
-        __DBG("static/index.html:uploadInput.change", "file input change fired", {
-          filesLen: event?.target?.files?.length,
-          firstName: event?.target?.files?.[0]?.name,
-        });
-        // #endregion agent log
-
-        const file = event.target.files?.[0];
-        if (file) {
-          uploadAndAudit(file);
-        }
-      });
-
-      ["dragenter", "dragover"].forEach((eventName) => {
-        uploadZone.addEventListener(eventName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          uploadZone.classList.add("border-emerald-500/70", "bg-slate-900/60");
-        });
-      });
-
-      ["dragleave", "drop"].forEach((eventName) => {
-        uploadZone.addEventListener(eventName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          uploadZone.classList.remove(
-            "border-emerald-500/70",
-            "bg-slate-900/60"
-          );
-        });
-      });
-
-      uploadZone.addEventListener("drop", (event) => {
-        // #region agent log
-        __DBG("static/index.html:uploadZone.drop", "drop fired", {
-          filesLen: event?.dataTransfer?.files?.length,
-          firstName: event?.dataTransfer?.files?.[0]?.name,
-        });
-        // #endregion agent log
-
-        const dt = event.dataTransfer;
-        const file = dt?.files?.[0];
-        if (file && file.type.match(/csv|text\/csv|application\/vnd.ms-excel/)) {
-          uploadAndAudit(file);
-        }
-      });
-
-      leadCaptureForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!leadEmail || !leadCaptureMessage) return;
-        if (!leadEmail.checkValidity()) {
-          leadEmail.reportValidity();
-          return;
-        }
-        leadCaptureMessage.textContent =
-          "Thanks — we'll send the checklist to your inbox shortly.";
-        leadCaptureMessage.classList.remove("hidden");
-        leadEmail.value = "";
-      });
-
-      startOverLink.addEventListener("click", (e) => {
-        // #region agent log
-        __DBG("static/index.html:startOverLink.click", "start over clicked", {
-          href: startOverLink?.getAttribute("href"),
-        });
-        // #endregion agent log
-
-        e.preventDefault();
-        resetDashboard();
-        setUiState("upload");
-      });
-
-      // Initial state
-      resetDashboard();
-      setUiState("upload");
-    </script>
+    <script src="/static/audit-config.js"></script>
+    <script src="/static/audit-engine.js"></script>
+    <script src="/static/app.js"></script>
   </body>
 </html>
 

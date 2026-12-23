@@ -1,36 +1,47 @@
 ## Merchant Statement Auditor (Prototype)
 
-Backend prototype for a Merchant Statement Auditor application.
+Estimates interchange downgrade costs from a processor's CSV export.
 
-### Tech stack
+The CSV is read, parsed and audited in the browser. It is never uploaded: the
+server only delivers the page, and the page's security policy blocks outgoing
+requests. Once the page has loaded it works with the network off.
 
-- **Backend**: FastAPI (Python)
-- **Frontend**: To be added later (served by FastAPI)
+### Layout
 
-### Running the API locally
+- `main.py`: FastAPI server for the page and `/health`
+- `static/audit-engine.js`: CSV parsing, column detection, classification, totals
+- `static/audit-config.js`: assumed rates and dates, all **unverified estimates**
+- `static/app.js`: page behaviour
+- `static/tailwind.css`: generated; rebuild after changing classes with
+  `npx tailwindcss@3 --content "./static/*.{html,js}" -o static/tailwind.css --minify`
 
-1. **Create and activate a virtual environment (recommended)**:
+### How rows are counted
 
-   ```bash
-   cd "c:\Users\USER\Documents\Merchant Statement Audit"
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
+Rows read = used + unclassified + skipped. Skipped rows are in no figure and are
+listed with a reason. Unclassified rows count towards sales volume, but their
+interchange code is blank or not recognised. The page only reports "No
+downgrades found" when every row was used. Refunds are shown separately and do
+not change the estimated loss.
 
-2. **Install dependencies**:
+Yearly and monthly figures are projected from the dates in the file. They show
+"Unknown" when dates are missing, ambiguous (such as only `01/02/2026`) or cover
+less than the minimum in `audit-config.js`.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Running locally
 
-3. **Start the server with uvicorn**:
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
 
-   ```bash
-   uvicorn main:app --reload
-   ```
+Open `http://127.0.0.1:8000/`. Health check: `http://127.0.0.1:8000/health`.
 
-4. **Test endpoints**:
+### Tests
 
-   - Health check: `http://127.0.0.1:8000/health`
-   - Mock audit data: `http://127.0.0.1:8000/api/audit`
-
+```bash
+node --test
+pip install -r requirements-dev.txt
+python -m unittest discover tests
+```
