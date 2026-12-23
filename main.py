@@ -19,6 +19,45 @@ from database import init_db, log_processing_error
 from notifications import send_processing_error_alert
 
 
+# Header fallback arrays (normalized to lowercase/stripped when matching)
+DATE_HEADER_CANDIDATES = [
+    "date",
+    "created (utc)",
+    "submit date/time",
+    "created",
+    "date paid",
+]
+
+AMOUNT_HEADER_CANDIDATES = [
+    "amount",
+    "total amount",
+    "settle amount",
+    "gross",
+    "total",
+]
+
+FEE_HEADER_CANDIDATES = [
+    "fee",
+    "processing fee",
+    "fees",
+]
+
+CARD_TYPE_HEADER_CANDIDATES = [
+    "card brand",
+    "card type",
+    "payment method",
+    "card network",
+    "brand",
+]
+
+STATUS_HEADER_CANDIDATES = [
+    "interchange status",
+    "description",
+    "transaction status",
+    "status",
+]
+
+
 def _generate_session_id() -> str:
     """Short, unique session ID (6 alphanumeric) for this upload attempt."""
     alphabet = string.ascii_uppercase + string.digits
@@ -83,6 +122,19 @@ def _find_header(headers: List[str], candidates: List[str]) -> Optional[str]:
     return None
 
 
+def _parse_money(value: str) -> float:
+    """
+    Normalize and parse a currency string into a float.
+    Strips currency symbols like $ or € and commas before parsing.
+    """
+    cleaned = (value or "").strip()
+    for ch in ["$", "€", ",", " "]:
+        cleaned = cleaned.replace(ch, "")
+    if not cleaned:
+        raise ValueError("empty monetary value")
+    return float(cleaned)
+
+
 def _transactions_from_csv(text: str) -> List[Dict[str, Any]]:
     """
     Parse CSV text and map likely headers into the structure expected
@@ -98,23 +150,18 @@ def _transactions_from_csv(text: str) -> List[Dict[str, Any]]:
 
     headers = reader.fieldnames
 
-    amount_header = _find_header(
-        headers,
-        ["Amount", "Total", "Auth_Amount", "Auth Amount", "Transaction Amount"],
-    )
-    interchange_header = _find_header(
-        headers,
-        ["Interchange", "Qual Code", "Reason Code", "Category", "Interchange Code"],
-    )
-    date_header = _find_header(headers, ["Date", "Settlement Date", "Txn Date"])
-    card_type_header = _find_header(headers, ["Card Type", "Card", "Brand", "Network"])
+    amount_header = _find_header(headers, AMOUNT_HEADER_CANDIDATES)
+    status_header = _find_header(headers, STATUS_HEADER_CANDIDATES)
+    date_header = _find_header(headers, DATE_HEADER_CANDIDATES)
+    card_type_header = _find_header(headers, CARD_TYPE_HEADER_CANDIDATES)
+    fee_header = _find_header(headers, FEE_HEADER_CANDIDATES)
 
-    if not amount_header or not interchange_header:
+    if not amount_header or not status_header:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
-                "Unable to identify required columns. "
-                "Need at least an amount and interchange-related column."
+                "We couldn't automatically detect the columns in your file. "
+                "Please ensure it is an original export from your payment processor."
             ),
         )
 
@@ -123,14 +170,20 @@ def _transactions_from_csv(text: str) -> List[Dict[str, Any]]:
     for row_index, row in enumerate(reader):
         row_number = row_index + 2
         try:
-            raw_amount = (row.get(amount_header) or "").replace(",", "").strip()
+            raw_amount = (row.get(amount_header) or "")
             if not raw_amount:
                 continue
-            amount = float(raw_amount)
+            amount = _parse_money(raw_amount)
 
-            interchange_code = (row.get(interchange_header) or "").strip()
+            interchange_code = (row.get(status_header) or "").strip()
             if not interchange_code:
                 continue
+
+            fee_value = 0.0
+            if fee_header:
+                raw_fee = (row.get(fee_header) or "").strip()
+                if raw_fee:
+                    fee_value = _parse_money(raw_fee)
 
             date = (row.get(date_header) or "").strip() if date_header else ""
             card_type = (row.get(card_type_header) or "").strip() if card_type_header else ""
@@ -141,6 +194,7 @@ def _transactions_from_csv(text: str) -> List[Dict[str, Any]]:
                     "amount": amount,
                     "card_type": card_type or "UNKNOWN",
                     "interchange_code": interchange_code,
+                    "fee": fee_value,
                 }
             )
         except (ValueError, TypeError) as e:
