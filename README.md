@@ -2,6 +2,9 @@
 
 Estimates interchange downgrade costs from a processor's CSV export.
 
+**The figures are unverified estimates.** The loss rates, the 1% Visa CEDP figure and
+the "April 18" Level 2 cutoff have no confirmed source yet.
+
 The CSV is read, parsed and audited in the browser. It is never uploaded: the
 server only delivers the page, and the page's security policy blocks outgoing
 requests. Once the page has loaded it works with the network off.
